@@ -122,47 +122,7 @@ body.clean #stage{padding:0}
 #cleanbar:hover,#cleanbar:focus-within{opacity:1}
 body.clean #cleanbar{display:flex}
 #kbmodal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55);z-index:60;padding:16px}
-#kbmodal.open{display:grid}
-#kbmodal .box{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#kbmodal header{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
-#kbmodal header strong{flex:1;font-size:16px}
-#kb-list{overflow:auto;padding:6px 16px}
-.krow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.krow:last-child{border-bottom:0}
-.krow span{flex:1}
-.kbtn{min-width:150px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--bg);font:12px var(--mono)}
-.kbtn.cap{border-color:var(--accent);color:var(--accent)}
-.kbtn.none{color:var(--mute)}
-.kclr{width:28px;height:30px;border:0;background:transparent;color:var(--mute)}
-#kbmodal footer{padding:12px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}
-
-/* toast */
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;padding:9px 16px;border:1px solid var(--line-2);border-radius:10px;background:var(--raised);max-width:min(560px,92vw);transition:.2s;pointer-events:none;z-index:50}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.bad{border-color:#6b2f2a;color:#f3b3ab}
-
-/* logs drawer */
-#logs{position:fixed;top:52px;right:0;bottom:0;width:min(640px,100vw);background:var(--panel);border-left:1px solid var(--line-2);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;z-index:40;box-shadow:-18px 0 40px rgba(0,0,0,.35)}
-#logs.open{transform:none}
-#logs header{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#logs header strong{margin-right:auto}
-#logs select{height:28px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 6px}
-#log-body{flex:1;overflow:auto;padding:8px 12px;font:12px/1.5 var(--mono)}
-.ln{white-space:pre-wrap;word-break:break-word;border-bottom:1px solid rgba(255,255,255,.03);padding:1px 0}
-.ln .t{color:#5f716b}.ln .g{color:var(--accent)}
-.ln.warn{color:#e9cf8a}.ln.error{color:#f1a39b}.ln.debug{color:#7b8d86}
-
-@media (max-width:820px){
-  #panel{position:absolute;z-index:20;top:52px;bottom:0;left:0;box-shadow:12px 0 30px rgba(0,0,0,.4)}
-  #stage{padding:10px}
-  #dock{top:auto;bottom:10px;right:50%;transform:translateX(50%);flex-direction:row}
-  #dock.closed{transform:translate(50%,140%)}
-  #dock hr{width:0;height:26px;border-top:0;border-left:1px solid var(--line);margin:auto 4px}
-  #dock [data-tip]::before{display:none}
-  #dock-toggle{right:50%;top:auto;bottom:10px;transform:translateX(50%);width:46px;height:22px}
-  #stats{display:none}
-}
-@media (max-width:820px){#dock{max-width:94vw;max-height:none;overflow-x:auto}#viewmenu{right:50%;top:auto;bottom:70px;transform:translateX(50%)}}
+#kbmodal.open,@media (max-width:820px){#dock{max-width:94vw;max-height:none;overflow-x:auto}#viewmenu{right:50%;top:auto;bottom:70px;transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -201,6 +161,8 @@ body.clean #cleanbar{display:flex}
       <label class="field"><span>Frame rate</span>
         <select data-s="fps"><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select></label>
     </div>
+    <label class="field"><span>Encoder priority</span>
+      <select data-s="latency"><option value="low">Low latency (recommended)</option><option value="quality">Balanced</option></select></label>
     <div class="row2">
       <label class="field"><span>Bitrate</span>
         <select data-s="bitrate"><option value="2">2 Mbps</option><option value="4">4 Mbps</option><option value="8">8 Mbps</option><option value="16">16 Mbps</option><option value="24">24 Mbps</option><option value="40">40 Mbps</option></select></label>
@@ -228,6 +190,8 @@ body.clean #cleanbar{display:flex}
     <h3>Keyboard</h3>
     <label class="field"><span>Typing mode</span>
       <select data-s="kbmode"><option value="text">Text — types characters</option><option value="raw">Game keyboard (real key device)</option></select></label>
+    <label class="field"><span>Mouse lock speed</span>
+      <select data-s="mousespeed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></label>
     <p class="note">Click the phone to capture the keyboard. Game keyboard sends keys like a physical keyboard (WASD, arrows, Shift…); use right-click for Back. Video settings apply on the next connect.</p>
 
     <h3>Connection</h3>
@@ -276,6 +240,7 @@ body.clean #cleanbar{display:flex}
       <button data-act="cut" data-tip="Cut (on phone)"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M8.5 15L17 4M15.5 15L7 4"/></svg></button>
       <button data-act="paste" data-tip="Paste from this computer"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 12h6M9 16h4"/></svg></button>
       <hr>
+      <button data-act="mouselock" data-tip="Mouse lock (games)"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M6 10h12"/></svg></button>
       <button data-act="screenoff" data-tip="Turn phone screen off"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M4 4l16 16"/></svg></button>
       <button data-act="shot" data-tip="Save screenshot"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></button>
       <button data-act="view" data-tip="View options"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -380,7 +345,7 @@ function report() {
 /* =====================================================================
    Settings
    ===================================================================== */
-const DEFAULTS = { server: 'v3.1', maxSize: '1280', fps: '30', bitrate: '8', codec: 'h264', audio: 'off', screen: 'on', touches: 'off', kbmode: 'text', rotation: 'auto', audiosrc: 'output' };
+const DEFAULTS = { server: 'v3.1', maxSize: '1280', fps: '30', bitrate: '8', codec: 'h264', audio: 'off', screen: 'on', touches: 'off', kbmode: 'text', rotation: 'auto', audiosrc: 'output', latency: 'low', mousespeed: '1' };
 let cfg = { ...DEFAULTS };
 try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('wireframe.cfg') || '{}') }; } catch {}
 document.querySelectorAll('[data-s]').forEach((el) => {
@@ -398,7 +363,7 @@ document.querySelectorAll('[data-s]').forEach((el) => {
 const S = {
   busy: false, device: null, transport: null, adb: null, client: null, decoder: null, video: null,
   vw: 0, vh: 0, canvas: null, audioCtx: null, nextAudio: 0, screenOff: false,
-  pressed: new Set(), pointers: new Map(), hid: { ready: false, failed: false, mods: 0, keys: [] }, restarting: false, pop: null, rotTimer: null, baseRot: null, baseLand: false, rotMode: 0, timers: [], cancel: null, freshKey: false, token: 0,
+  pressed: new Set(), pointers: new Map(), hid: { ready: false, failed: false, mods: 0, keys: [] }, restarting: false, pkts: 0, backlog: 0, lastReset: 0, lagTimer: null, moveState: new Map(), pop: null, rotTimer: null, baseRot: null, baseLand: false, rotMode: 0, timers: [], cancel: null, freshKey: false, token: 0,
 };
 
 function setStatus(text, kind = '') {
@@ -601,6 +566,7 @@ function buildOptions() {
     sendDeviceMeta: true,
     stayAwake: true,
     showTouches: cfg.touches === 'on',
+    ...(cfg.latency !== 'quality' ? { videoCodecOptions: 'priority=0' } : {}),
   };
   const Cls = OPTION_CLASSES[v] || AdbScrcpyOptions3_1;
   L.i('SCRCPY', `Using ${Cls.name} for server ${v}`, base);
@@ -641,14 +607,16 @@ async function connect({ freshKey = false, forcePicker = false } = {}) {
   try {
     if (!navigator.usb) throw Object.assign(new Error('WebUSB is not available. Use Chrome or Edge over https:// or http://localhost.'), { name: 'SecurityError' });
     if (!WebCodecsVideoDecoder.isSupported) throw new Error('This browser has no WebCodecs video decoder. Use a recent Chrome or Edge.');
+    let device, transport;
+    {
     setStatus('Choose device', 'busy');
     showBusy('Choose your phone', 'Pick it in the browser prompt.');
-    let device = await pickDevice(forcePicker);
+    device = await pickDevice(forcePicker);
     if (!device) { setStatus('No device'); showIdle(); return; }
     if (freshKey) { await clearKey(); L.w('ADB', 'Trust key cleared; a new one will be created'); }
 
     const attempts = [{ reset: false }, { reset: true }, { reset: true, newKey: true }];
-    let transport, lastErr;
+    let lastErr;
     for (let i = 0; i < attempts.length; i++) {
       if (token !== S.token) return;
       const a = attempts[i];
@@ -671,7 +639,8 @@ async function connect({ freshKey = false, forcePicker = false } = {}) {
         throw e;
       }
     }
-    if (!transport) throw lastErr || new Error('Could not authenticate.');
+    }
+    if (!transport) throw new Error('Could not connect.');
     if (token !== S.token) { try { await transport.close(); } catch {} return; }
     S.transport = transport;
     S.adb = new Adb(transport);
@@ -688,7 +657,7 @@ async function connect({ freshKey = false, forcePicker = false } = {}) {
     await bringUp(client);
 
     hideCard();
-    setStatus(device.raw.productName || 'Connected', 'live');
+    setStatus(device.raw?.productName || device.name || 'Connected', 'live');
     L.i('CONNECT', 'Mirror live');
     focusKeyboard();
     dockHidden = false;
@@ -716,6 +685,7 @@ async function bringUp(client) {
   S.hid = newHid();
   if (cfg.kbmode === 'raw') hidQueue(hidCreate);
   startStats();
+  startLagGuard();
   startRotationWatch();
 }
 
@@ -752,7 +722,7 @@ async function startRotationWatch() {
   L.i('ROT', `Baseline rotation ${r * 90}°, stream ${S.baseLand ? 'landscape' : 'portrait'}`);
   let mismatch = 0, busy = false;
   S.rotTimer = setInterval(async () => {
-    if (busy || S.restarting || S.client !== client || !S.vw) return;
+    if (busy || S.restarting || S.client !== client || !S.vw || S.pointers.size || S.pressed.size || S.hid.keys.length) return;   // stay off the phone while playing
     busy = true;
     try {
       const cur = await readRotation();
@@ -761,7 +731,7 @@ async function startRotationWatch() {
       if (expectLand !== (S.vw > S.vh)) { if (++mismatch >= 2) { mismatch = 0; restartStream(`phone is now ${cur * 90}°`); } }
       else mismatch = 0;
     } finally { busy = false; }
-  }, 800);
+  }, 1500);
 }
 async function restartStream(reason) {
   if (S.restarting || !S.client || !S.adb) return;
@@ -771,6 +741,8 @@ async function restartStream(reason) {
   setStatus('Rotating…', 'busy');
   stopRotationWatch(); stopStats(); releaseAllInput();
   S.client = null; S.vw = 0; S.vh = 0;
+  try { glass.ownerDocument.exitPointerLock(); } catch {}
+  resetMouseState();
   try { if (S.hid.ready) await old.controller?.uHidDestroy(HID_ID).catch(() => {}); } catch {}
   try { await old.controller?.close?.(); } catch {}
   try { S.decoder?.dispose?.(); } catch {}
@@ -787,7 +759,7 @@ async function restartStream(reason) {
     if (!client) throw lastErr;
     if (token !== S.token) return;
     await bringUp(client);
-    setStatus(S.device?.raw?.productName || 'Connected', 'live');
+    setStatus(S.device?.raw?.productName || S.device?.name || 'Connected', 'live');
     focusKeyboard();
   } catch (e) {
     S.restarting = false;
@@ -840,7 +812,9 @@ async function attachVideo(client) {
   video.sizeChanged?.(({ width, height }) => apply(width, height, 'stream'));
   decoder.sizeChanged?.(({ width, height }) => apply(width, height, 'decoder'));
 
-  video.stream.pipeTo(decoder.writable).catch((e) => {
+  S.pkts = 0; S.backlog = 0;
+  const counter = new TransformStream({ transform(pkt, c) { if (pkt.type === 'data') S.pkts++; c.enqueue(pkt); } });
+  video.stream.pipeThrough(counter).pipeTo(decoder.writable).catch((e) => {
     if (S.client === client) { L.e('VIDEO', e?.message || e); lost('The video stream ended.'); }
   });
 }
@@ -898,12 +872,30 @@ function startStats() {
     const d = S.decoder;
     if (!d) return;
     const n = d.framesRendered || 0, now = performance.now();
-    $('#st-fps').textContent = `${Math.round(((n - last) * 1000) / (now - lastT))} fps`;
+    $('#st-fps').textContent = `${Math.round(((n - last) * 1000) / (now - lastT))} fps` + (S.backlog > 3 ? ` · lag ${S.backlog}` : '');
     last = n; lastT = now;
   }, 1000);
   S.timers.push(t); S.statsTimer = t;
 }
-function stopStats() { clearInterval(S.statsTimer); }
+function stopStats() { clearInterval(S.statsTimer); clearInterval(S.lagTimer); }
+// If the decoder falls behind (bursts of complex frames), ask the phone for a fresh keyframe;
+// the decoder drops its queue when one arrives, so latency snaps back instead of building up.
+function startLagGuard() {
+  clearInterval(S.lagTimer);
+  const d = S.decoder;
+  let streak = 0;
+  S.lagTimer = setInterval(() => {
+    if (!d || S.decoder !== d || document.hidden) { streak = 0; return; }
+    const backlog = S.pkts - (d.framesRendered || 0) - (d.framesSkipped || 0);
+    S.backlog = backlog;
+    streak = backlog > 8 ? streak + 1 : 0;
+    if (streak >= 3 && performance.now() - S.lastReset > 2500) {
+      streak = 0; S.lastReset = performance.now();
+      L.w('LAG', `Decoder backlog of ${backlog} frames; requesting a keyframe`);
+      S.client?.controller?.resetVideo().catch(() => {});
+    }
+  }, 250);
+}
 
 /* ---------- teardown ---------- */
 async function teardown() {
@@ -914,6 +906,9 @@ async function teardown() {
   releaseAllInput();
   const { client, adb, transport, decoder, device } = S;
   S.client = null; S.adb = null; S.transport = null; S.decoder = null; S.video = null; S.vw = 0; S.vh = 0; S.screenOff = false;
+  try { glass.ownerDocument.exitPointerLock(); } catch {}
+  try { if (client?.controller && MOUSE.ready) await client.controller.uHidDestroy(HID_MOUSE_ID).catch(() => {}); } catch {}
+  resetMouseState();
   try { if (client?.controller && S.hid.ready) await client.controller.uHidDestroy(HID_ID).catch(() => {}); } catch {}
   S.hid = newHid();
   try { if (client?.controller && cfg.screen === 'off') await client.controller.setScreenPowerMode(2).catch(() => {}); } catch {}
@@ -1013,6 +1008,7 @@ glass.addEventListener('pointerdown', (e) => {
   if (!S.client) return;
   e.preventDefault();
   focusKeyboard();
+  if (mouseLocked()) return void mouseButton(e, true);
   if (e.pointerType === 'mouse' && e.button === 2) return void tapKey(4);   // right-click: Back
   if (e.pointerType === 'mouse' && e.button === 1) return void tapKey(3);   // middle-click: Home
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1022,16 +1018,25 @@ glass.addEventListener('pointerdown', (e) => {
   sendTouch(AndroidMotionEventAction.Down, e, id);
 });
 glass.addEventListener('pointermove', (e) => {
+  if (mouseLocked()) { e.preventDefault(); return mouseMove(e); }
   const id = S.pointers.get(e.pointerId);
   if (id === undefined) return;
   e.preventDefault();
-  const list = e.getCoalescedEvents?.();
-  for (const ev of (list && list.length ? list : [e])) sendTouch(AndroidMotionEventAction.Move, ev, id);
+  // At most one Move per ~8 ms per finger: high-rate mice/pens would otherwise flood the phone.
+  let st = S.moveState.get(e.pointerId);
+  if (!st) S.moveState.set(e.pointerId, (st = { t: 0, timer: 0, ev: null }));
+  st.ev = e;
+  const go = () => { st.timer = 0; st.t = performance.now(); if (st.ev) { const ev = st.ev; st.ev = null; sendTouch(AndroidMotionEventAction.Move, ev, id); } };
+  const wait = 8 - (performance.now() - st.t);
+  if (wait <= 0) { clearTimeout(st.timer); go(); } else if (!st.timer) st.timer = setTimeout(go, wait);
 });
 const endPointer = (e) => {
+  if (mouseLocked()) return void (e.type !== 'lostpointercapture' && mouseButton(e, false));
   const id = S.pointers.get(e.pointerId);
   if (id === undefined) return;
   S.pointers.delete(e.pointerId);
+  const st = S.moveState.get(e.pointerId);
+  if (st) { clearTimeout(st.timer); S.moveState.delete(e.pointerId); }
   sendTouch(AndroidMotionEventAction.Up, e, id);
 };
 glass.addEventListener('pointerup', endPointer);
@@ -1041,6 +1046,7 @@ glass.addEventListener('contextmenu', (e) => e.preventDefault());
 glass.addEventListener('wheel', (e) => {
   if (!S.client?.controller || !S.canvas) return;
   e.preventDefault();
+  if (mouseLocked()) return void mouseWheel(e);
   const k = e.deltaMode === 0 ? 1 / 100 : 1 / 3;
   const { x, y } = mapPoint(e);
   S.client.controller.injectScroll({
@@ -1048,6 +1054,72 @@ glass.addEventListener('wheel', (e) => {
     scrollX: clamp(-e.deltaX * k, -1, 1), scrollY: clamp(-e.deltaY * k, -1, 1), buttons: 0,
   }).catch(() => {});
 }, { passive: false });
+
+/* ---------- mouse lock: relative mouse for games (virtual HID mouse) ---------- */
+const HID_MOUSE_ID = 2;
+const HID_MOUSE_DESC = new Uint8Array([0x05,0x01,0x09,0x02,0xa1,0x01,0x09,0x01,0xa1,0x00,0x05,0x09,0x19,0x01,0x29,0x03,0x15,0x00,0x25,0x01,0x75,0x01,0x95,0x03,0x81,0x02,0x75,0x05,0x95,0x01,0x81,0x01,0x05,0x01,0x09,0x30,0x09,0x31,0x09,0x38,0x15,0x81,0x25,0x7f,0x75,0x08,0x95,0x03,0x81,0x06,0x05,0x0c,0x0a,0x38,0x02,0x95,0x01,0x81,0x06,0xc0,0xc0]);
+const MOUSE = { ready: false, failed: false, buttons: 0, dx: 0, dy: 0, wheel: 0, timer: 0, prevKb: null };
+const mouseLocked = () => glass.ownerDocument.pointerLockElement === glass;
+let mouseChain = Promise.resolve();
+const mouseQ = (fn) => { mouseChain = mouseChain.then(fn).catch((e) => L.d('MOUSE', e?.message || e)); };
+async function mouseCreate() {
+  if (MOUSE.ready || MOUSE.failed || !S.client?.controller) return;
+  try {
+    await S.client.controller.uHidCreate({ id: HID_MOUSE_ID, vendorId: 0, productId: 0, name: 'Wireframe Mouse', data: HID_MOUSE_DESC });
+    MOUSE.ready = true; L.i('MOUSE', 'Virtual mouse created');
+  } catch (e) { MOUSE.failed = true; L.w('MOUSE', `Virtual mouse unavailable: ${e?.message || e}`); }
+}
+async function mouseSend(x = 0, y = 0, w = 0) {
+  if (!MOUSE.ready) await mouseCreate();
+  if (!MOUSE.ready || !S.client?.controller) return;
+  await S.client.controller.uHidInput({ id: HID_MOUSE_ID, data: new Uint8Array([MOUSE.buttons, x & 255, y & 255, w & 255, 0]) });
+}
+function mouseFlush() {
+  clearTimeout(MOUSE.timer); MOUSE.timer = 0;
+  while (Math.trunc(MOUSE.dx) || Math.trunc(MOUSE.dy) || Math.trunc(MOUSE.wheel)) {
+    const x = clamp(Math.trunc(MOUSE.dx), -127, 127), y = clamp(Math.trunc(MOUSE.dy), -127, 127), w = clamp(Math.trunc(MOUSE.wheel), -127, 127);
+    MOUSE.dx -= x; MOUSE.dy -= y; MOUSE.wheel -= w;
+    mouseQ(() => mouseSend(x, y, w));
+  }
+}
+function mouseMove(e) {
+  const k = Number(cfg.mousespeed) || 1;
+  for (const ev of (e.getCoalescedEvents?.() || [e])) { MOUSE.dx += ev.movementX * k; MOUSE.dy += ev.movementY * k; }
+  if (!MOUSE.timer) MOUSE.timer = setTimeout(mouseFlush, 4);
+}
+function mouseButton(e, down) {
+  const bit = { 0: 1, 2: 2, 1: 4 }[e.button];
+  if (!bit) return;
+  mouseFlush();
+  MOUSE.buttons = down ? (MOUSE.buttons | bit) : (MOUSE.buttons & ~bit);
+  mouseQ(() => mouseSend());
+}
+function mouseWheel(e) {
+  const n = Math.max(1, Math.round(Math.abs(e.deltaY) / (e.deltaMode ? 1 : 100)));
+  MOUSE.wheel += e.deltaY < 0 ? n : -n;             // HID: positive = scroll up
+  mouseFlush();
+}
+async function toggleMouseLock() {
+  if (mouseLocked()) { glass.ownerDocument.exitPointerLock(); return; }
+  if (!S.client) throw new Error('Connect first.');
+  await mouseCreate();
+  if (MOUSE.failed) throw new Error('Mouse lock needs scrcpy v2.4 or newer on the phone.');
+  try { await glass.requestPointerLock({ unadjustedMovement: true }); }
+  catch { await glass.requestPointerLock(); }
+}
+function onLockChange() {
+  if (mouseLocked()) {
+    MOUSE.prevKb = cfg.kbmode; if (cfg.kbmode !== 'raw') setKbMode('raw');
+    toast('Mouse locked. Press Esc to release.');
+  } else {
+    MOUSE.dx = MOUSE.dy = MOUSE.wheel = 0; MOUSE.buttons = 0;
+    mouseQ(() => mouseSend());
+    if (MOUSE.prevKb) { setKbMode(MOUSE.prevKb); MOUSE.prevKb = null; }
+  }
+  refreshKbdChip();
+}
+document.addEventListener('pointerlockchange', onLockChange);
+function resetMouseState() { Object.assign(MOUSE, { ready: false, failed: false, buttons: 0, dx: 0, dy: 0, wheel: 0 }); clearTimeout(MOUSE.timer); MOUSE.timer = 0; }
 
 /* =====================================================================
    Keybinds
@@ -1058,7 +1130,7 @@ const BIND_DEFS = [
   ['power', 'Power', 'Alt+KeyP'], ['volup', 'Volume up', 'Alt+ArrowUp'], ['voldown', 'Volume down', 'Alt+ArrowDown'],
   ['copy', 'Copy (on phone)', 'Ctrl+KeyC'], ['cut', 'Cut (on phone)', 'Ctrl+KeyX'], ['paste', 'Paste to phone', 'Ctrl+KeyV'],
   ['screenoff', 'Phone screen on/off', 'Alt+KeyO'], ['shot', 'Screenshot', 'Alt+KeyS'],
-  ['kbmode', 'Toggle game keyboard', 'Alt+KeyG'], ['fullscreen', 'Fullscreen', 'Alt+KeyF'],
+  ['kbmode', 'Toggle game keyboard', 'Alt+KeyG'], ['mouselock', 'Mouse lock (games)', 'Alt+KeyM'], ['fullscreen', 'Fullscreen', 'Alt+KeyF'],
   ['borderless', 'Borderless (fill tab)', 'Alt+KeyB'], ['popout', 'Pop-out window', 'Alt+KeyW'],
 ];
 let binds = {};
@@ -1152,8 +1224,9 @@ async function tapKey(code) { await keyEvent(true, code); await keyEvent(false, 
 function focusKeyboard() { kbd.focus({ preventScroll: true }); }
 function refreshKbdChip() {
   const el = $('#st-kbd');
-  const on = kbd.ownerDocument.activeElement === kbd && !!S.client;
-  el.textContent = on ? (cfg.kbmode === 'raw' ? 'Keyboard: game' : 'Keyboard: typing') : 'Keyboard idle';
+  const locked = glass.ownerDocument.pointerLockElement === glass;
+  const on = (kbd.ownerDocument.activeElement === kbd || locked) && !!S.client;
+  el.textContent = locked ? 'Mouse locked · Esc releases' : on ? (cfg.kbmode === 'raw' ? 'Keyboard: game' : 'Keyboard: typing') : 'Keyboard idle';
   el.classList.toggle('on', on);
 }
 kbd.addEventListener('focus', refreshKbdChip);
@@ -1288,6 +1361,8 @@ function releaseAllInput() {
   for (const code of S.pressed) keyEvent(false, code);
   S.pressed.clear();
   S.pointers.clear();
+  for (const st of S.moveState.values()) clearTimeout(st.timer);
+  S.moveState.clear();
 }
 // Keep keyboard capture when the user clicks on empty stage space.
 stage.addEventListener('pointerdown', (e) => { if (S.client && !e.target.closest('#dock,#dock-toggle,#overlay .card')) focusKeyboard(); });
@@ -1322,6 +1397,7 @@ const ACTIONS = {
     if (!t) return toast('Your clipboard is empty.');
     await pasteText(t);
   },
+  mouselock: () => toggleMouseLock(),
   kbmode: () => { setKbMode(cfg.kbmode === 'raw' ? 'text' : 'raw'); toast(cfg.kbmode === 'raw' ? 'Game keyboard on' : 'Typing mode on'); },
   screenoff: async () => {
     S.screenOff = !S.screenOff;
@@ -1384,7 +1460,7 @@ async function togglePop(kind) {
   }
   if (!win) throw new Error('The browser blocked the pop-up window. Allow pop-ups for this page.');
   const d = win.document;
-  d.title = 'Wireframe — ' + (S.device?.raw?.productName || 'Android');
+  d.title = 'Wireframe — ' + (S.device?.raw?.productName || S.device?.name || 'Android');
   d.head.append(...[...document.querySelectorAll('style')].map((n) => n.cloneNode(true)));
   d.documentElement.style.background = '#0e1413';
   d.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:#0e1413';
@@ -1393,6 +1469,7 @@ async function togglePop(kind) {
   d.body.append(host);
   host.append(device, kbd);
   S.pop = { win, host };
+  win.document.addEventListener('pointerlockchange', onLockChange);
   win.addEventListener('pagehide', closePop);
   win.addEventListener('resize', fit);
   win.addEventListener('focus', () => focusKeyboard());
