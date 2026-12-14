@@ -1174,12 +1174,14 @@ async function toggleMouseLock() {
 function onLockChange() {
   if (mouseLocked()) {
     MOUSE.prevKb = cfg.kbmode; if (cfg.kbmode !== 'raw') setKbMode('raw');
-    toast('Mouse locked. Press Esc to release.');
+    syncEscLock();
+    toast(document.fullscreenElement && navigator.keyboard ? `Mouse locked. Hold Esc or press ${pretty(bindOf('mouselock'))} to release.` : `Mouse locked. Press Esc or ${pretty(bindOf('mouselock'))} to release. Fullscreen lets games receive Esc.`);
   } else {
     MOUSE.dx = MOUSE.dy = MOUSE.wheel = 0; MOUSE.buttons = 0;
     mouseQ(() => mouseSend());
     if (MOUSE.prevKb) { setKbMode(MOUSE.prevKb); MOUSE.prevKb = null; }
   }
+  syncEscLock();
   refreshKbdChip();
 }
 document.addEventListener('pointerlockchange', onLockChange);
@@ -1194,7 +1196,8 @@ const BIND_DEFS = [
   ['power', 'Power', 'Alt+KeyP'], ['volup', 'Volume up', 'Alt+ArrowUp'], ['voldown', 'Volume down', 'Alt+ArrowDown'],
   ['copy', 'Copy (on phone)', 'Ctrl+KeyC'], ['cut', 'Cut (on phone)', 'Ctrl+KeyX'], ['paste', 'Paste to phone', 'Ctrl+KeyV'],
   ['screenoff', 'Phone screen on/off', 'Alt+KeyO'], ['shot', 'Screenshot', 'Alt+KeyS'],
-  ['kbmode', 'Toggle game keyboard', 'Alt+KeyG'], ['mouselock', 'Mouse lock (games)', 'Alt+KeyM'], ['fullscreen', 'Fullscreen', 'Alt+KeyF'],
+  ['kbmode', 'Toggle game keyboard', 'Alt+KeyG'], ['mouselock', 'Mouse lock (games)', 'Alt+KeyM'],
+  ['sidebar', 'Show/hide settings sidebar', 'Alt+KeyH'], ['dockbar', 'Show/hide controls bar', 'Alt+KeyD'], ['fullscreen', 'Fullscreen', 'Alt+KeyF'],
   ['borderless', 'Borderless (fill tab)', 'Alt+KeyB'], ['popout', 'Pop-out window', 'Alt+KeyW'],
 ];
 let binds = {};
@@ -1290,7 +1293,7 @@ function refreshKbdChip() {
   const el = $('#st-kbd');
   const locked = glass.ownerDocument.pointerLockElement === glass;
   const on = (kbd.ownerDocument.activeElement === kbd || locked) && !!S.client;
-  el.textContent = locked ? 'Mouse locked · Esc releases' : on ? (cfg.kbmode === 'raw' ? 'Keyboard: game' : 'Keyboard: typing') : 'Keyboard idle';
+  el.textContent = locked ? `Mouse locked · ${pretty(bindOf('mouselock'))} releases` : on ? (cfg.kbmode === 'raw' ? 'Keyboard: game' : 'Keyboard: typing') : 'Keyboard idle';
   el.classList.toggle('on', on);
 }
 kbd.addEventListener('focus', refreshKbdChip);
@@ -1439,11 +1442,21 @@ function syncScreenOffButton() {
   b?.classList.toggle('on', S.screenOff);
   if (b) b.dataset.tip = S.screenOff ? 'Turn phone screen on' : 'Turn phone screen off';
 }
+function syncEscLock() {
+  // In fullscreen, Chrome can deliver a short Esc press to the page (hold ~2 s to exit).
+  const want = !!document.fullscreenElement && (cfg.kbmode === 'raw' || mouseLocked());
+  if (want === !!S.escLock) return;
+  S.escLock = want;
+  try {
+    if (want) Promise.resolve(navigator.keyboard?.lock?.(['Escape'])).catch(() => { S.escLock = false; });
+    else navigator.keyboard?.unlock?.();
+  } catch { S.escLock = false; }
+}
 function setKbMode(v) {
   cfg.kbmode = v;
   try { localStorage.setItem('wireframe.cfg', JSON.stringify(cfg)); } catch {}
   const sel = document.querySelector('[data-s="kbmode"]'); if (sel) sel.value = v;
-  refreshKbdChip(); applyKbMode();
+  refreshKbdChip(); applyKbMode(); syncEscLock();
 }
 const ACTIONS = {
   back: () => tapKey(4), home: () => tapKey(3), recents: () => tapKey(187),
@@ -1462,6 +1475,8 @@ const ACTIONS = {
     await pasteText(t);
   },
   mouselock: () => toggleMouseLock(),
+  sidebar: () => { $('#panel').classList.toggle('closed'); setTimeout(fit, 240); },
+  dockbar: () => { dockHidden = !dockHidden; render(); fit(); },
   kbmode: () => { setKbMode(cfg.kbmode === 'raw' ? 'text' : 'raw'); toast(cfg.kbmode === 'raw' ? 'Game keyboard on' : 'Typing mode on'); },
   screenoff: async () => {
     S.screenOff = !S.screenOff;
@@ -1501,6 +1516,7 @@ async function toggleFullscreen(clean) {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && fsClean) { fsClean = false; setClean(false); }
   setTimeout(fit, 60);
+  syncEscLock();
 });
 function setClean(on) {
   document.body.classList.toggle('clean', on);
